@@ -1,0 +1,162 @@
+﻿unit MENU;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.StdCtrls, Vcl.Buttons, Vcl.Imaging.pngimage, Vcl.ExtCtrls,Winapi.ShellAPI;
+
+type
+  Tmenu2 = class(TForm)
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Image2: TImage;
+    IMA: TImage;
+    btnSalir: TSpeedButton;
+    btnAcercaDE: TSpeedButton;
+    Panel3: TPanel;
+    Image1: TImage;
+    Panel4: TPanel;
+    Label1: TLabel;  // usuarios
+    SpeedButton2: TSpeedButton;  // robot
+    SpeedButton3: TSpeedButton;  // trailer
+    SpeedButton4: TSpeedButton;  // analizar
+    SpeedButton5: TSpeedButton;  // entrevista
+    SpeedButton6: TSpeedButton;  // impresora
+    SpeedButton7: TSpeedButton;  // extra
+    procedure SpeedButton1Click(Sender: TObject);
+    procedure SpeedButton2Click(Sender: TObject);
+    procedure SpeedButton3Click(Sender: TObject);
+    procedure SpeedButton4Click(Sender: TObject);
+    procedure SpeedButton5Click(Sender: TObject);
+    procedure SpeedButton6Click(Sender: TObject);
+    procedure SpeedButton7Click(Sender: TObject);
+    procedure btnSalirClick(Sender: TObject);
+    procedure btnAcercaDEClick(Sender: TObject);
+  private
+  public
+  end;
+
+var
+  menu2: Tmenu2;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  PANTALLA_PRINCIPAL, TRAILER_1,usuarios2;
+
+// -------------------------------------------------------
+// SALIR
+// -------------------------------------------------------
+procedure Tmenu2.btnSalirClick(Sender: TObject);
+begin
+  inicioSeccion.txtUsuario.Clear;
+  inicioSeccion.txtContraseña.Clear;
+  inicioSeccion.Show;
+  Self.Close;
+end;
+
+// -------------------------------------------------------
+// ACERCA DE
+// -------------------------------------------------------
+procedure Tmenu2.btnAcercaDEClick(Sender: TObject);
+begin
+  ShowMessage(
+    'LUMINES Engineering Group' + #13#10 +
+    '──────────────────────────' + #13#10 +
+    'Sistema de Acceso Operativo' + #13#10 +
+    'Proyecto híbrido ASM + Delphi 12' + #13#10 +
+    'Tecnológico Nacional de México'
+  );
+end;
+
+// -------------------------------------------------------
+// USUARIOS
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton1Click(Sender: TObject);
+begin
+  Self.Hide;
+  FormUsuarios.Show;
+end;
+
+// -------------------------------------------------------
+// ROBOT
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton2Click(Sender: TObject);
+begin
+  ShowMessage(
+    '[ ROBOT ]' + #13#10 +
+    'Este módulo pertenece a otro integrante del equipo.' + #13#10 +
+    'Pendiente de integración.'
+  );
+end;
+
+// -------------------------------------------------------
+// TRAILER
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton3Click(Sender: TObject);
+var
+  SEI: TShellExecuteInfo;
+begin
+  FillChar(SEI, SizeOf(SEI), 0);
+  SEI.cbSize := SizeOf(SEI);
+  SEI.fMask  := SEE_MASK_NOCLOSEPROCESS;
+  SEI.lpVerb := 'open';
+  SEI.lpFile := 'C:\Archivos de programa\VideoLAN\VLC\vlc.exe';
+  SEI.lpParameters := '"C:\Users\Jorge_Silva\Desktop\PROYECTO FINAL UNIDAD 4- INDIVIDUAL\IMAGENES\trailer.mp4"';
+  SEI.nShow  := SW_SHOWNORMAL;
+
+  if not ShellExecuteEx(@SEI) then
+    ShowMessage('Error al abrir VLC: ' + SysErrorMessage(GetLastError))
+  else
+  begin
+    Self.Hide;
+    trailer := Ttrailer.Create(Application);
+    trailer.Show;
+  end;
+end;
+
+// -------------------------------------------------------
+// ANALIZAR
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton4Click(Sender: TObject);
+begin
+  ShowMessage(
+    '[ ANALIZAR ]' + #13#10 +
+    'Este módulo pertenece a otro integrante del equipo.' + #13#10 +
+    'Pendiente de integración.'
+  );
+end;
+
+// -------------------------------------------------------
+// ENTREVISTA
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton5Click(Sender: TObject);
+begin
+  ShowMessage('Módulo ENTREVISTA — pendiente de implementar.');
+end;
+
+// -------------------------------------------------------
+// IMPRESORA
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton6Click(Sender: TObject);
+begin
+  ShowMessage(
+    '[ IMPRESORA ]' + #13#10 +
+    'Este módulo pertenece a otro integrante del equipo.' + #13#10 +
+    'Pendiente de integración.'
+  );
+end;
+
+// -------------------------------------------------------
+// EXTRA
+// -------------------------------------------------------
+procedure Tmenu2.SpeedButton7Click(Sender: TObject);
+begin
+  ShowMessage('Módulo extra — pendiente de implementar.');
+end;
+
+end.

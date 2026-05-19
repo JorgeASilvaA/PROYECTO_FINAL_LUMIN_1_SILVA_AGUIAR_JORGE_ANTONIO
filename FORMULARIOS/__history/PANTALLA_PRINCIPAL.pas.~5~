@@ -1,0 +1,205 @@
+unit PANTALLA_PRINCIPAL;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants,
+  System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.Imaging.pngimage, Vcl.ExtCtrls, Vcl.Buttons, Vcl.StdCtrls;
+
+const
+  RUTA_ARCHIVO = 'C:\emu8086\vdrive\C\LUMEN-01\Usuarios.txt';
+  TAM_CAMPO    = 12;
+  MAX_INTENTOS = 3;
+
+type
+  TForm1 = class(TForm)
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Panel3: TPanel;
+    Panel4: TPanel;
+    Image2: TImage;
+    IMA: TImage;
+    Image1: TImage;
+    btnlogin: TSpeedButton;
+    btnRegistrar: TSpeedButton;
+    btnSalir: TSpeedButton;
+    btnAcercaDE: TSpeedButton;
+    Label1: TLabel;
+    Label2: TLabel;
+    txtUsuario: TEdit;
+    txtContraseña: TEdit;
+    procedure btnloginClick(Sender: TObject);
+    procedure btnRegistrarClick(Sender: TObject);
+    procedure btnSalirClick(Sender: TObject);
+    procedure btnAcercaDEClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  private
+    FIntentos: Integer;
+    function  PadOrTrim(const S: string): string;
+    function  ValidarCredenciales(const Usuario, Pass: string): Boolean;
+    procedure RegistrarUsuario(const Usuario, Pass: string);
+  public
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+
+// -------------------------------------------------------
+// Rellena o recorta a exactamente 12 caracteres
+// -------------------------------------------------------
+function TForm1.PadOrTrim(const S: string): string;
+begin
+  Result := S;
+  if Length(Result) > TAM_CAMPO then
+    SetLength(Result, TAM_CAMPO)
+  else
+    while Length(Result) < TAM_CAMPO do
+      Result := Result + ' ';
+end;
+
+// -------------------------------------------------------
+// VALIDAR: abre archivo, recorre registros,
+// compara usuario (12) + contraseña (12)
+// -------------------------------------------------------
+function TForm1.ValidarCredenciales(const Usuario, Pass: string): Boolean;
+var
+  F        : TextFile;
+  Linea    : string;
+  FileUser : string;
+  FilePass : string;
+  PadUser  : string;
+  PadPass  : string;
+begin
+  Result  := False;
+  PadUser := PadOrTrim(Usuario);
+  PadPass := PadOrTrim(Pass);
+
+  if not FileExists(RUTA_ARCHIVO) then
+  begin
+    ShowMessage('!! Error: no se encontró el archivo de usuarios.');
+    Exit;
+  end;
+
+  AssignFile(F, RUTA_ARCHIVO);
+  try
+    Reset(F);
+    while not Eof(F) do
+    begin
+      ReadLn(F, Linea);
+      if Length(Linea) < 25 then Continue;
+
+      FileUser := Copy(Linea, 1,  TAM_CAMPO);   // bytes 1..12
+      FilePass := Copy(Linea, 14, TAM_CAMPO);   // bytes 14..25 (salta '|')
+
+      if (FileUser = PadUser) and (FilePass = PadPass) then
+      begin
+        Result := True;
+        Break;
+      end;
+    end;
+  finally
+    CloseFile(F);
+  end;
+end;
+
+// -------------------------------------------------------
+// REGISTRAR: append al archivo, crea si no existe
+// Formato: [12 user][|][12 pass][LF]
+// -------------------------------------------------------
+procedure TForm1.RegistrarUsuario(const Usuario, Pass: string);
+var
+  F: TextFile;
+begin
+  AssignFile(F, RUTA_ARCHIVO);
+  try
+    if FileExists(RUTA_ARCHIVO) then
+      Append(F)
+    else
+      Rewrite(F);
+    WriteLn(F, PadOrTrim(Usuario) + '|' + PadOrTrim(Pass));
+  finally
+    CloseFile(F);
+  end;
+end;
+
+// -------------------------------------------------------
+// Inicializar formulario
+// -------------------------------------------------------
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  FIntentos := 0;
+  txtContraseña.PasswordChar := '*';
+end;
+
+// -------------------------------------------------------
+// BOTÓN LOGIN
+// -------------------------------------------------------
+procedure TForm1.btnloginClick(Sender: TObject);
+begin
+  if (Trim(txtUsuario.Text) = '') or (Trim(txtContraseña.Text) = '') then
+  begin
+    ShowMessage('!! Completa todos los campos.');
+    Exit;
+  end;
+
+  if ValidarCredenciales(txtUsuario.Text, txtContraseña.Text) then
+  begin
+    FIntentos := 0;
+    ShowMessage('>> Acceso autorizado. Bienvenido.');
+    // Para abrir otro formulario descomenta:
+    // Form2.Show;
+    // Self.Hide;
+  end
+  else
+  begin
+    Inc(FIntentos);
+    case FIntentos of
+      1: ShowMessage('!! Intento 1 de 3 fallido.');
+      2: ShowMessage('!! Intento 2 de 3 fallido.');
+    else
+      ShowMessage('!! Acceso bloqueado. 3/3 intentos agotados.');
+      Application.Terminate;
+    end;
+  end;
+end;
+
+// -------------------------------------------------------
+// BOTÓN REGISTRO
+// -------------------------------------------------------
+procedure TForm1.btnRegistrarClick(Sender: TObject);
+begin
+  if (Trim(txtUsuario.Text) = '') or (Trim(txtContraseña.Text) = '') then
+  begin
+    ShowMessage('!! Completa todos los campos.');
+    Exit;
+  end;
+
+  RegistrarUsuario(txtUsuario.Text, txtContraseña.Text);
+  ShowMessage('>> Registro exitoso.');
+  txtUsuario.Clear;
+  txtContraseña.Clear;
+end;
+
+// -------------------------------------------------------
+// BOTÓN SALIR
+// -------------------------------------------------------
+procedure TForm1.btnSalirClick(Sender: TObject);
+begin
+  Application.Terminate;
+end;
+
+// -------------------------------------------------------
+// BOTÓN ACERCA DE
+// -------------------------------------------------------
+procedure TForm1.btnAcercaDEClick(Sender: TObject);
+begin
+  ShowMessage('LUMINES - Sistema de Acceso Operativo' + #13#10 +
+              'Proyecto híbrido ASM + Delphi 12');
+end;
+
+end.

@@ -1,0 +1,104 @@
+unit TRAILER_1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils,
+  System.Variants, System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms,
+  Vcl.Dialogs, Vcl.StdCtrls, Vcl.Buttons,
+  Vcl.Imaging.pngimage, Vcl.ExtCtrls;
+
+type
+  Ttrailer = class(TForm)
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Image2: TImage;
+    IMA: TImage;
+    btnVolver: TSpeedButton;
+    Panel3: TPanel;
+    Image1: TImage;
+    Label1: TLabel;
+    Panel4: TPanel;
+    procedure FormCreate(Sender: TObject);
+    procedure btnVolverClick(Sender: TObject);
+  private
+  public
+  end;
+
+var
+  trailer: Ttrailer;
+
+const
+  RUTA_VLC   = 'C:\Archivos de programa\VideoLAN\VLC\vlc.exe';
+  RUTA_VIDEO = 'C:\Users\Jorge_Silva\Desktop\PROYECTO FINAL UNIDAD 4- INDIVIDUAL\IMAGENES\trailer.mp4';
+
+implementation
+
+{$R *.dfm}
+
+uses
+  MENU;
+
+// -------------------------------------------------------
+// Al abrir el form: lanza VLC con el video
+// -------------------------------------------------------
+procedure Ttrailer.FormCreate(Sender: TObject);
+var
+  SI  : TStartupInfo;
+  PI  : TProcessInformation;
+  Cmd : string;
+begin
+  // Verificar que VLC existe
+  if not FileExists(RUTA_VLC) then
+  begin
+    ShowMessage('!! No se encontró VLC en:' + #13#10 + RUTA_VLC);
+    Exit;
+  end;
+
+  // Verificar que el video existe
+  if not FileExists(RUTA_VIDEO) then
+  begin
+    ShowMessage('!! No se encontró el video:' + #13#10 + RUTA_VIDEO);
+    Exit;
+  end;
+
+  // Construir comando igual que en CMD
+  Cmd := '"' + RUTA_VLC + '" "' + RUTA_VIDEO + '"';
+
+  // Inicializar estructuras
+  ZeroMemory(@SI, SizeOf(SI));
+  SI.cb := SizeOf(SI);
+  ZeroMemory(@PI, SizeOf(PI));
+
+  // Lanzar VLC
+  if not CreateProcess(
+    nil,
+    PChar(Cmd),
+    nil,
+    nil,
+    False,
+    0,
+    nil,
+    nil,
+    SI,
+    PI
+  ) then
+    ShowMessage('!! Error al lanzar VLC. Código: ' + IntToStr(GetLastError))
+  else
+  begin
+    // Liberar handles del proceso
+    CloseHandle(PI.hProcess);
+    CloseHandle(PI.hThread);
+  end;
+end;
+
+// -------------------------------------------------------
+// BOTÓN VOLVER
+// -------------------------------------------------------
+procedure Ttrailer.btnVolverClick(Sender: TObject);
+begin
+  menu2.Show;
+  Self.Close;
+end;
+
+end..

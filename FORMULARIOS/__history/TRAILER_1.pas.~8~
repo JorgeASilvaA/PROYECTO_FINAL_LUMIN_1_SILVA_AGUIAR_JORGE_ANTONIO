@@ -1,0 +1,92 @@
+unit TRAILER_1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, Winapi.ShellAPI, System.SysUtils,
+  System.Variants, System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms,
+  Vcl.Dialogs, Vcl.MPlayer, Vcl.StdCtrls, Vcl.Buttons,
+  Vcl.Imaging.pngimage, Vcl.ExtCtrls;
+
+type
+  Ttrailer = class(TForm)
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Image2: TImage;
+    IMA: TImage;
+    btnVolver: TSpeedButton;
+    Panel3: TPanel;
+    Image1: TImage;
+    Label1: TLabel;
+    Panel4: TPanel;
+    MediaPlayer1: TMediaPlayer;
+    procedure FormCreate(Sender: TObject);
+    procedure btnVolverClick(Sender: TObject);
+    procedure MediaPlayer1Click(Sender: TObject; Button: TMPBtnType;
+      var DoDefault: Boolean);
+  private
+    procedure ReproducirVideo(const NombreArchivo: string);
+  public
+  end;
+
+var
+  trailer: Ttrailer;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  MENU;
+
+// -------------------------------------------------------
+// Reproduce el video con VLC (o reproductor predeterminado)
+// -------------------------------------------------------
+procedure Ttrailer.ReproducirVideo(const NombreArchivo: string);
+var
+  Ruta: string;
+begin
+  Ruta := 'C:\Users\Jorge_Silva\Desktop\PROYECTO FINAL UNIDAD 4- INDIVIDUAL\IMAGENES\'
+          + NombreArchivo;
+
+  if FileExists(Ruta) then
+    ShellExecute(
+      Application.Handle,
+      'open',
+      PChar(Ruta),
+      nil,
+      nil,
+      SW_SHOWNORMAL
+    )
+  else
+    ShowMessage('!! No se encontró el video: ' + #13#10 + Ruta);
+end;
+
+// -------------------------------------------------------
+// Al abrir el form: oculta controles MCI y abre el video
+// -------------------------------------------------------
+procedure Ttrailer.FormCreate(Sender: TObject);
+begin
+  MediaPlayer1.Visible := False;
+  ReproducirVideo('trailer.mp4');
+end;
+
+// -------------------------------------------------------
+// MediaPlayer declarado en el dfm — no se usa
+// -------------------------------------------------------
+procedure Ttrailer.MediaPlayer1Click(Sender: TObject; Button: TMPBtnType;
+  var DoDefault: Boolean);
+begin
+  DoDefault := True;
+end;
+
+// -------------------------------------------------------
+// BOTÓN VOLVER: regresa al menú
+// -------------------------------------------------------
+procedure Ttrailer.btnVolverClick(Sender: TObject);
+begin
+  menu2.Show;
+  Self.Close;
+end;
+
+end.

@@ -1,0 +1,5 @@
+REGISTRO DE BATERIA - LUMINES
+==============================
+PORCENTAJE=100.00
+NIVEL=0
+PATRON=255

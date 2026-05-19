@@ -1,0 +1,107 @@
+unit TRAILER_1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils,
+  System.Variants, System.Classes, Vcl.Graphics, Vcl.Controls, Vcl.Forms,
+  Vcl.Dialogs, Vcl.StdCtrls, Vcl.Buttons,
+  Vcl.Imaging.pngimage, Vcl.ExtCtrls;
+
+const
+  RUTA_VLC   = 'C:\Archivos de programa\VideoLAN\VLC\vlc.exe';
+  RUTA_VIDEO = 'C:\Users\Jorge_Silva\Desktop\PROYECTO FINAL UNIDAD 4- INDIVIDUAL\IMAGENES\trailer.mp4';
+
+type
+  Ttrailer = class(TForm)
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Image2: TImage;
+    IMA: TImage;
+    btnVolver: TSpeedButton;
+    Panel3: TPanel;
+    Image1: TImage;
+    Label1: TLabel;
+    Panel4: TPanel;
+    procedure FormCreate(Sender: TObject);
+    procedure btnVolverClick(Sender: TObject);
+  private
+  public
+  end;
+
+var
+  trailer: Ttrailer;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  MENU;
+
+procedure Ttrailer.FormCreate(Sender: TObject);
+var
+  Comando: AnsiString;
+begin
+  if not FileExists(RUTA_VLC) then
+  begin
+    ShowMessage('!! No se encontró VLC en:' + #13#10 + RUTA_VLC);
+    Exit;
+  end;
+
+  if not FileExists(RUTA_VIDEO) then
+  begin
+    ShowMessage('!! No se encontró el video:' + #13#10 + RUTA_VIDEO);
+    Exit;
+  end;
+
+  // Llamar VLC directamente con el archivo
+  Comando := AnsiString(
+    '"' + RUTA_VLC + '" "' + RUTA_VIDEO + '"'
+  );
+  WinExec(PAnsiChar(Comando), SW_SHOWNORMAL);
+end;
+
+procedure Ttrailer.btnVolverClick(Sender: TObject);
+begin
+  menu2.Show;
+  Self.Close;
+end;
+
+end.
+
+var
+  trailer: Ttrailer;
+
+implementation
+
+{$R *.dfm}
+
+uses
+  MENU;
+
+procedure Ttrailer.FormCreate(Sender: TObject);
+begin
+  if not FileExists(RUTA_VIDEO) then
+  begin
+    ShowMessage('!! No se encontró:' + #13#10 + RUTA_VIDEO);
+    Exit;
+  end;
+
+  ShellExecute(
+    0,
+    PChar('open'),
+    PChar(RUTA_VIDEO),
+    nil,
+    nil,
+    SW_SHOWNORMAL
+  );
+end;
+
+procedure Ttrailer.btnVolverClick(Sender: TObject);
+begin
+  menu2.Show;
+  Self.Close;
+end;
+
+end.
